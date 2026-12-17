@@ -1,0 +1,24 @@
+# Local end-to-end test stack. Test-only credentials, local only.
+name: litellm-admin-mcp-test
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_DB: litellm, POSTGRES_USER: litellm, POSTGRES_PASSWORD: test-only}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U litellm"], interval: 3s, retries: 30}
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.113.5
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DATABASE_URL: postgresql://litellm:test-only@db:5432/litellm
+      LITELLM_MASTER_KEY: sk-local-master-test
+      STORE_MODEL_IN_DB: "True"
+      UI_USERNAME: admin
+      UI_PASSWORD: test-only-password
+      PROXY_BASE_URL: http://localhost:4400
+    ports: ["127.0.0.1:4400:4000"]
+  litellm-admin-mcp:
+    build: ..
+    environment:
+      LITELLM_BASE_URL: http://litellm:4000
+      SECRET_DEMO_TOKEN: demo-secret-value-1234567890
+    ports: ["127.0.0.1:8088:8080"]

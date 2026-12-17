@@ -1,0 +1,22 @@
+# Example: run the admin MCP next to LiteLLM. Only LiteLLM is published; the sidecar stays internal.
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.113.5
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      UI_USERNAME: ${UI_USERNAME}
+      UI_PASSWORD: ${UI_PASSWORD}
+      STORE_MODEL_IN_DB: "True"
+      PROXY_BASE_URL: https://litellm.example.com   # public URL, needed for MCP OAuth discovery
+    ports: ["4000:4000"]
+
+  litellm-admin-mcp:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      LITELLM_BASE_URL: http://litellm:4000
+      # ADMIN_MCP_READ_ONLY: "true"
+      # SECRET_SOME_TOKEN: ${SOME_TOKEN}   # usable as ${SECRET_SOME_TOKEN} in tool calls
+    expose: ["8080"]
